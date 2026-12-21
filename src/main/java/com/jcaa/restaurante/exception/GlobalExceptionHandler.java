@@ -2,6 +2,7 @@ package com.jcaa.restaurante.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.validation.FieldError;
@@ -32,6 +33,14 @@ public class GlobalExceptionHandler {
         model.addAttribute("titulo", "Datos invalidos");
         model.addAttribute("mensaje", "Revisa los campos marcados en el formulario.");
         model.addAttribute("errores", errores);
+        return "error";
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleDataIntegrity(DataIntegrityViolationException ex, Model model) {
+        model.addAttribute("titulo", "Datos no validos");
+        model.addAttribute("mensaje", "Los datos no cumplen las restricciones de la base de datos.");
         return "error";
     }
 

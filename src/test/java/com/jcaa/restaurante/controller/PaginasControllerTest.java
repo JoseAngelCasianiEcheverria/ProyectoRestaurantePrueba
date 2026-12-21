@@ -105,6 +105,31 @@ class PaginasControllerTest {
     }
 
     @Test
+    @DisplayName("POST /productos rechaza un precio que excede NUMERIC(10, 2)")
+    void crearProductoConPrecioExcesivo() throws Exception {
+        mockMvc.perform(post("/productos")
+                        .param("nombre", "Carisimo")
+                        .param("precio", "99999999999999.99"))
+                .andExpect(status().is4xxClientError());
+
+        assertThat(productoRepository.findAll()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("POST /productos acepta el maximo exacto de NUMERIC(10, 2)")
+    void crearProductoConPrecioMaximo() throws Exception {
+        mockMvc.perform(post("/productos")
+                        .param("nombre", "Maximo")
+                        .param("precio", "99999999.99"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/productos"));
+
+        assertThat(productoRepository.findAll())
+                .extracting(Producto::getPrecio)
+                .contains(new BigDecimal("99999999.99"));
+    }
+
+    @Test
     @DisplayName("GET /productos/99/editar devuelve 404 si el producto no existe")
     void editarProductoInexistente() throws Exception {
         mockMvc.perform(get("/productos/99/editar"))
